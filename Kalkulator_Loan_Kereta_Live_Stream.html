@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kalkulator Loan Kereta - Live Stream Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        darkbg: '#0f172a',
+                        cardbg: '#1e293b',
+                        inputbg: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Sembunyikan anak panah input number untuk paparan bersih */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Kesan sentuhan tablet */
+        .tap-active:active {
+            transform: scale(0.97);
+        }
+        /* Animasi lancar */
+        .smooth-transition {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Angka sejajar (tabular-nums) supaya tidak bergegar bila nombor berubah masa live */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="bg-darkbg text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-slate-950 min-h-screen pb-8">
+
+    <!-- Header Ringkas & Mesra Split-Screen Tablet -->
+    <header class="sticky top-0 z-30 bg-darkbg/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-none">AUTO LOAN <span class="text-amber-400">LIVE</span></h1>
+                    <p class="text-[11px] text-slate-400 font-medium mt-0.5">Kalkulator OTR & Pinjaman Kereta</p>
+                </div>
+            </div>
+
+            <!-- Butang Kawalan Pantas -->
+            <div class="flex items-center gap-2">
+                <button id="toggleCarGalleryBtn" onclick="toggleCarGallery()" class="tap-active smooth-transition flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-amber-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                    </svg>
+                    <span id="galleryBtnText">Gambar Kereta</span>
+                </button>
+
+                <button onclick="resetToDefault()" class="tap-active smooth-transition flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs sm:text-sm font-bold text-amber-300" title="Set Semula RM200,000">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                    </svg>
+                    <span>Reset</span>
+                </button>
+
+                <button onclick="clearBodyPrice()" class="tap-active smooth-transition flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-800/70 text-xs sm:text-sm font-semibold text-rose-300" title="Kosongkan Body Price ke 0">
+                    <span>Clear 0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
+
+        <!-- Bahagian Pilihan Gambar Kereta (Tersembunyi secara lalai untuk mod split-screen Google Drive) -->
+        <section id="carGallerySection" class="hidden bg-cardbg border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">Paparan Gambar Kereta (Mod 1 Skrin)</h2>
+                </div>
+                <label for="carImageUpload" class="tap-active cursor-pointer px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                    </svg>
+                    Pilih Gambar Dari Tablet
+                </label>
+                <input type="file" id="carImageUpload" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)">
+            </div>
+
+            <div class="relative bg-slate-950/80 border border-dashed border-slate-700 rounded-xl overflow-hidden min-h-[180px] sm:min-h-[240px] flex flex-col items-center justify-center">
+                <div id="emptyImagePlaceholder" class="text-center p-6">
+                    <p class="text-slate-400 text-sm font-medium">Tiada gambar dimuat naik lagi.</p>
+                    <p class="text-slate-500 text-xs mt-1">Klik "Pilih Gambar Dari Tablet" jika mahu papar foto kereta terus di sini.</p>
+                </div>
+                <img id="mainCarPreview" src="" alt="Gambar Kereta" class="hidden w-full max-h-[340px] object-contain mx-auto">
+                <div id="thumbnailStrip" class="hidden w-full bg-slate-900/90 border-t border-slate-800 p-2 flex gap-2 overflow-x-auto"></div>
+            </div>
+        </section>
+
+        <!-- GRID UTAMA: Kiri (Input & Kos OTR) | Kanan (OTR Banner & 2 Kolum Pinjaman) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- KOLUM KIRI (5 Kolum): BODY PRICE, INSURANS + NCD & YURAN TETAP -->
+            <section class="lg:col-span-5 bg-cardbg border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3.5">
+                <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5">
+                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        1. Pengiraan Harga Atas Jalan (OTR)
+                    </h2>
+                    <span class="text-[11px] font-semibold text-slate-400">Auto-Kira</span>
+                </div>
+
+                <!-- 1. INPUT BODY PRICE (Boleh Edit) -->
+                <div class="bg-slate-900 border-2 border-amber-500/60 focus-within:border-amber-400 rounded-xl p-3.5 smooth-transition shadow-inner">
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="bodyPrice" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Body Price</label>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Sila Masukkan Harga</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl sm:text-2xl font-black text-amber-400">RM</span>
+                        <input type="text" inputmode="decimal" id="bodyPrice" value="200,000.00" 
+                            onfocus="unformatInput(this)" onblur="formatInput(this)" oninput="calculateAll()"
+                            class="w-full bg-transparent text-2xl sm:text-3xl font-black text-white tabular-nums focus:outline-none tracking-tight">
+                    </div>
+                </div>
+
+                <!-- 2. AUTO-CALCULATED INSURANCE (2.875%) + DROPDOWN NCD -->
+                <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-200">Insurans (2.875% Body)</span>
+                            <span class="text-[11px] text-slate-400">Kiraan automatik + Diskaun NCD</span>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                            Auto 2.875%
+                        </span>
+                    </div>
+
+                    <!-- Dropdown NCD -->
+                    <div>
+                        <label for="ncdSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Kadar NCD (No Claim Discount)</label>
+                        <div class="relative">
+                            <select id="ncdSelect" onchange="calculateAll()" class="w-full appearance-none bg-slate-800 hover:bg-slate-750 border border-slate-600 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none cursor-pointer pr-10">
+                                <option value="0" selected>0% (Tiada NCD)</option>
+                                <option value="25">25% (Tahun Pertama)</option>
+                                <option value="30">30% (Tahun Kedua)</option>
+                                <option value="38.33">38.33% (Tahun Ketiga)</option>
+                                <option value="45">45% (Tahun Keempat)</option>
+                                <option value="55">55% (Maksimum / 5 Tahun+)</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-amber-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pecahan Kiraan Insurans (Kasar, Diskaun NCD, Bersih) -->
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-1.5 text-xs">
+                        <div class="flex items-center justify-between text-slate-400">
+                            <span>Insurans Kasar (2.875%):</span>
+                            <span id="grossInsuranceDisplay" class="font-bold text-slate-300 tabular-nums">RM 5,750.00</span>
+                        </div>
+                        <div class="flex items-center justify-between text-emerald-400">
+                            <span id="ncdDiscountLabel">Tolak Diskaun NCD (0%):</span>
+                            <span id="ncdDiscountDisplay" class="font-bold tabular-nums">- RM 0.00</span>
+                        </div>
+                        <div class="border-t border-slate-800 pt-1.5 flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-slate-200">Insurans Bersih (Net):</span>
+                            <span id="netInsuranceDisplay" class="text-base sm:text-lg font-black text-amber-400 tabular-nums">RM 5,750.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. YURAN TETAP DIKUNCI (READ-ONLY) -->
+                <div class="space-y-2.5">
+                    <!-- Customs & Import Handling (RM 1,500 Locked) -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Customs & Import Handling</span>
+                                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                                    <svg class="w-2.5 h-2.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
+                                    </svg>
+                                    Tetap
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-base sm:text-lg font-extrabold text-slate-200 tabular-nums select-none">
+                            RM 1,500.00
+                        </div>
+                    </div>
+
+                    <!-- Handling Fee (RM 3,000 Locked + Nota Kaki Penuh) -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Handling Fee</span>
+                                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                                    <svg class="w-2.5 h-2.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
+                                    </svg>
+                                    Tetap
+                                </span>
+                            </div>
+                            <div class="text-base sm:text-lg font-extrabold text-slate-200 tabular-nums select-none">
+                                RM 3,000.00
+                            </div>
+                        </div>
+
+                        <!-- Nota Kaki Tepat di Bawah Handling Fee -->
+                        <div class="bg-slate-950/70 border-l-2 border-amber-400 rounded-r-lg px-2.5 py-2">
+                            <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+                                Handling fee includes 8-year warranty, PUSPAKOM inspection fee, registration fee, road tax, and related documentation charges. Covers full processing and ownership transfer until the car is ready under the customer’s name.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KOLUM KANAN (7 Kolum): OTR BANNER, KAWALAN PINJAMAN & PERBANDINGAN 2 KOLUM -->
+            <section class="lg:col-span-7 space-y-4">
+
+                <!-- 4. ON THE ROAD (OTR) PRICE BANNER -->
+                <div class="bg-gradient-to-r from-amber-500/20 via-cardbg to-amber-500/15 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 mb-1">
+                            On The Road (OTR)
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-black text-white tracking-tight">HARGA ON THE ROAD</h2>
+                        <p class="text-[11px] text-slate-400">Body + Net Insurans + Customs + Handling</p>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <div id="otrPriceDisplay" class="text-3xl sm:text-4xl font-black text-amber-400 tabular-nums tracking-tight">
+                            RM 210,250.00
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KAWALAN PINJAMAN BERSAMA (INTEREST RATE & TEMPOH TAHUN) -->
+                <div class="bg-cardbg border border-slate-700/80 rounded-2xl p-4 shadow-lg space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-center">
+                        
+                        <!-- Kawalan Interest Rate -->
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <label for="interestRate" class="block text-xs font-extrabold uppercase tracking-wider text-slate-200">Interest Rate (%)</label>
+                                    <span id="interestApprovalBadge" class="text-[11px] font-semibold text-amber-400">2.45% (Based on bank approval)</span>
+                                </div>
+                                <div class="flex items-center bg-slate-800 border border-slate-600 focus-within:border-amber-400 rounded-lg px-2.5 py-1 w-24">
+                                    <input type="number" step="0.01" id="interestRate" value="2.45" oninput="syncInterestButtons(); calculateAll();"
+                                        class="w-full bg-transparent text-right text-base font-black text-amber-400 tabular-nums focus:outline-none">
+                                    <span class="text-xs font-bold text-slate-400 ml-1">%</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                <button type="button" onclick="setInterest(2.30)" data-rate="2.3" class="rate-btn tap-active py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 smooth-transition">2.30%</button>
+                                <button type="button" onclick="setInterest(2.45)" data-rate="2.45" class="rate-btn tap-active py-2 rounded-lg text-xs font-bold border border-amber-400 bg-amber-400/20 text-amber-300 smooth-transition">2.45%</button>
+                                <button type="button" onclick="setInterest(2.60)" data-rate="2.6" class="rate-btn tap-active py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 smooth-transition">2.60%</button>
+                                <button type="button" onclick="setInterest(3.00)" data-rate="3" class="rate-btn tap-active py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 smooth-transition">3.00%</button>
+                            </div>
+                        </div>
+
+                        <!-- Kawalan Tempoh Pinjaman (5, 7, 9 Tahun) -->
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Tempoh Pinjaman</span>
+                                <span id="tenureDisplayBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">9 Tahun (108 Bln)</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-0.5">
+                                <button type="button" onclick="setTenure(5)" data-years="5" class="tenure-btn tap-active py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 smooth-transition">5 Tahun</button>
+                                <button type="button" onclick="setTenure(7)" data-years="7" class="tenure-btn tap-active py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 smooth-transition">7 Tahun</button>
+                                <button type="button" onclick="setTenure(9)" data-years="9" class="tenure-btn tap-active py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border border-amber-400 bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 smooth-transition">9 Tahun</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 5. PERBANDINGAN DUA KOLUM: DOWNPAYMENT (10% / CUSTOM) VS FULL LOAN (0% DP) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <!-- KOLUM 1: DOWNPAYMENT (10% / CUSTOM) -->
+                    <div class="bg-cardbg border border-slate-700/90 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between space-y-3.5">
+                        <div class="space-y-3">
+                            <!-- Header & Toggle Mode (10% Auto vs Custom RM) -->
+                            <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2.5">
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-orange-400">Pilihan 1</span>
+                                    <h3 id="dpCardTitle" class="text-base sm:text-lg font-black text-white leading-tight">DOWNPAYMENT 10%</h3>
+                                </div>
+                                <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-700">
+                                    <button type="button" id="modePercentBtn" onclick="setDpMode('percent')" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-orange-500 text-slate-950 smooth-transition">10% Auto</button>
+                                    <button type="button" id="modeRmBtn" onclick="setDpMode('rm')" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white smooth-transition">Custom RM</button>
+                                </div>
+                            </div>
+
+                            <!-- Input Custom RM (Hanya muncul bila mod Custom RM dipilih) -->
+                            <div id="dpCustomRmControl" class="hidden bg-slate-900 border-2 border-orange-500/70 rounded-xl p-2.5">
+                                <label for="dpCustomRmInput" class="block text-[11px] font-bold uppercase tracking-wider text-orange-300 mb-1">Masukkan Amaun Downpayment (RM)</label>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-base font-black text-orange-400">RM</span>
+                                    <input type="text" inputmode="decimal" id="dpCustomRmInput" value="21,025.00" 
+                                        onfocus="unformatInput(this)" onblur="formatInput(this)" oninput="calculateAll()" 
+                                        class="w-full bg-transparent text-xl font-black text-white tabular-nums focus:outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Kotak Oren: Amaun Downpayment -->
+                            <div class="bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl p-3.5 text-slate-950 shadow-lg shadow-orange-500/15">
+                                <div class="flex items-center justify-between">
+                                    <span id="dpLabelText" class="text-xs font-extrabold uppercase tracking-wider text-slate-950">DOWNPAYMENT (10%)</span>
+                                    <span class="text-[10px] font-extrabold bg-slate-950/15 px-2 py-0.5 rounded">Muka / Tunai</span>
+                                </div>
+                                <div id="dpAmountDisplay" class="text-2xl sm:text-3xl font-black tabular-nums tracking-tight mt-0.5">
+                                    RM 21,025.00
+                                </div>
+                            </div>
+
+                            <!-- Jumlah Pinjaman (Loan Amount = OTR - DP) -->
+                            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                                <div>
+                                    <span id="hpLoanLabel" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">LOAN AMOUNT (90%)</span>
+                                    <span class="text-[11px] text-slate-500">OTR - Downpayment</span>
+                                </div>
+                                <div id="hpLoanAmountDisplay" class="text-lg sm:text-xl font-black text-white tabular-nums">
+                                    RM 189,225.00
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Hijau Neon: Bulanan (Instalment) -->
+                        <div class="bg-gradient-to-br from-emerald-400 to-green-500 rounded-xl p-4 text-slate-950 shadow-lg shadow-emerald-500/20">
+                            <div class="flex items-center justify-between">
+                                <span id="dpMonthlyLabel" class="text-xs font-black uppercase tracking-wider text-emerald-950">BULANAN (9 TAHUN)</span>
+                                <span class="text-[10px] font-extrabold bg-slate-950/15 px-2 py-0.5 rounded">Instalment</span>
+                            </div>
+                            <div class="flex items-baseline gap-1 mt-1">
+                                <span id="dpMonthlyDisplay" class="text-3xl sm:text-4xl font-black tabular-nums tracking-tight leading-none">
+                                    RM 2,138
+                                </span>
+                                <span class="text-xs font-black text-emerald-950">/bln</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KOLUM 2: FULL LOAN (0% DP) -->
+                    <div class="bg-cardbg border border-slate-700/90 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between space-y-3.5">
+                        <div class="space-y-3">
+                            <!-- Header Kolum 2 -->
+                            <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2.5">
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Pilihan 2</span>
+                                    <h3 class="text-base sm:text-lg font-black text-white leading-tight">FULL LOAN (0% DP)</h3>
+                                </div>
+                                <span class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                                    100% LOAN
+                                </span>
+                            </div>
+
+                            <!-- Downpayment RM 0.00 -->
+                            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">DOWNPAYMENT</span>
+                                <span class="text-base sm:text-lg font-black text-amber-300 tabular-nums">RM 0.00</span>
+                            </div>
+
+                            <!-- Kotak Oren: Full Loan Amount (100% OTR) -->
+                            <div class="bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl p-3.5 text-slate-950 shadow-lg shadow-orange-500/15">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-950">FULL LOAN (100% OTR)</span>
+                                    <span class="text-[10px] font-extrabold bg-slate-950/15 px-2 py-0.5 rounded">Pinjaman Penuh</span>
+                                </div>
+                                <div id="fullLoanAmountDisplay" class="text-2xl sm:text-3xl font-black tabular-nums tracking-tight mt-0.5">
+                                    RM 210,250.00
+                                </div>
+                            </div>
+
+                            <!-- Info Ringkas Pinjaman Penuh -->
+                            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                                <div>
+                                    <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">KADAR FAEDAH</span>
+                                    <span class="text-[11px] text-slate-500">Based on bank approval</span>
+                                </div>
+                                <div id="fullLoanRateSummary" class="text-base sm:text-lg font-black text-amber-400 tabular-nums">
+                                    2.45% / thn
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Hijau Neon: Bulanan Full Loan -->
+                        <div class="bg-gradient-to-br from-emerald-400 to-green-500 rounded-xl p-4 text-slate-950 shadow-lg shadow-emerald-500/20">
+                            <div class="flex items-center justify-between">
+                                <span id="fullMonthlyLabel" class="text-xs font-black uppercase tracking-wider text-emerald-950">BULANAN (9 TAHUN)</span>
+                                <span class="text-[10px] font-extrabold bg-slate-950/15 px-2 py-0.5 rounded">Instalment</span>
+                            </div>
+                            <div class="flex items-baseline gap-1 mt-1">
+                                <span id="fullMonthlyDisplay" class="text-3xl sm:text-4xl font-black tabular-nums tracking-tight leading-none">
+                                    RM 2,376
+                                </span>
+                                <span class="text-xs font-black text-emerald-950">/bln</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Nota Jelas Di Bawah Bahagian Interest / Instalment -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-300">
+                        <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                        </svg>
+                        <span id="bottomInterestNote">Interest 2.45% (Based on bank approval)</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400 font-medium">*Anggaran bulanan dibundarkan ke ringgit terdekat</span>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Notifikasi Toast Ringkas -->
+    <div id="toastNotification" class="fixed bottom-4 right-4 z-50 transform translate-y-20 opacity-0 smooth-transition bg-slate-800 border border-amber-400/60 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="toastMessage">Dikemas kini</span>
+    </div>
+
+    <script>
+        // Konstanta Yuran Tetap (Dikunci)
+        const CUSTOMS_FEE = 1500.00;
+        const HANDLING_FEE = 3000.00;
+        const INSURANCE_RATE = 0.02875; // 2.875%
+
+        // Pembolehubah Keadaan (State)
+        let currentTenure = 9;
+        let dpMode = 'percent'; // 'percent' (10% Auto) atau 'rm' (Custom RM)
+
+        // Format Nombor ke Mata Wang (Contoh: 200000 -> 200,000.00)
+        function formatNumber(num) {
+            if (isNaN(num)) return "0.00";
+            return num.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Format Nombor Bulat untuk Bulanan (Contoh: 2138.45 -> 2,138)
+        function formatRoundedMonthly(num) {
+            if (isNaN(num) || num <= 0) return "0";
+            return Math.round(num).toLocaleString('en-US');
+        }
+
+        // Tukar string berformat kepada float
+        function parseCurrency(str) {
+            if (!str) return 0;
+            const cleaned = str.toString().replace(/[^0-9.]/g, '');
+            const val = parseFloat(cleaned);
+            return isNaN(val) ? 0 : val;
+        }
+
+        // Buang koma semasa pengguna klik input untuk mudah menaip
+        function unformatInput(el) {
+            const val = parseCurrency(el.value);
+            el.value = val === 0 ? '' : val;
+            el.select();
+        }
+
+        // Kembalikan format koma & 2 titik perpuluhan selepas selesai menaip
+        function formatInput(el) {
+            const val = parseCurrency(el.value);
+            el.value = formatNumber(val);
+            calculateAll();
+        }
+
+        // Set Tempoh Pinjaman (5, 7, 9 Tahun)
+        function setTenure(years) {
+            currentTenure = years;
+            document.querySelectorAll('.tenure-btn').forEach(btn => {
+                const btnYears = parseInt(btn.getAttribute('data-years'));
+                if (btnYears === years) {
+                    btn.className = "tenure-btn tap-active py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border border-amber-400 bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 smooth-transition";
+                } else {
+                    btn.className = "tenure-btn tap-active py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 smooth-transition";
+                }
+            });
+
+            document.getElementById('tenureDisplayBadge').textContent = `${years} Tahun (${years * 12} Bln)`;
+            calculateAll();
+        }
+
+        // Set Kadar Faedah Pantas
+        function setInterest(rate) {
+            document.getElementById('interestRate').value = rate.toFixed(2);
+            syncInterestButtons();
+            calculateAll();
+        }
+
+        // Segerakkan butang kadar faedah & label nota kelulusan bank
+        function syncInterestButtons() {
+            const currentRate = parseFloat(document.getElementById('interestRate').value) || 0;
+            document.querySelectorAll('.rate-btn').forEach(btn => {
+                const btnRate = parseFloat(btn.getAttribute('data-rate'));
+                if (Math.abs(btnRate - currentRate) < 0.001) {
+                    btn.className = "rate-btn tap-active py-2 rounded-lg text-xs font-bold border border-amber-400 bg-amber-400/20 text-amber-300 smooth-transition";
+                } else {
+                    btn.className = "rate-btn tap-active py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 smooth-transition";
+                }
+            });
+
+            const formattedRate = currentRate.toFixed(2);
+            document.getElementById('interestApprovalBadge').textContent = `${formattedRate}% (Based on bank approval)`;
+            document.getElementById('bottomInterestNote').textContent = `Interest ${formattedRate}% (Based on bank approval)`;
+        }
+
+        // Tukar Mod Downpayment (10% Auto vs Custom RM)
+        function setDpMode(mode) {
+            dpMode = mode;
+            const percentBtn = document.getElementById('modePercentBtn');
+            const rmBtn = document.getElementById('modeRmBtn');
+            const rmCtrl = document.getElementById('dpCustomRmControl');
+
+            if (mode === 'percent') {
+                percentBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-orange-500 text-slate-950 smooth-transition";
+                rmBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white smooth-transition";
+                rmCtrl.classList.add('hidden');
+            } else {
+                rmBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-orange-500 text-slate-950 smooth-transition";
+                percentBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white smooth-transition";
+                rmCtrl.classList.remove('hidden');
+                setTimeout(() => {
+                    const input = document.getElementById('dpCustomRmInput');
+                    input.focus();
+                }, 50);
+            }
+            calculateAll();
+        }
+
+        // Fungsi Pengiraan Utama (Real-Time)
+        function calculateAll() {
+            const bodyPrice = parseCurrency(document.getElementById('bodyPrice').value);
+            const ncdPercent = parseFloat(document.getElementById('ncdSelect').value) || 0;
+            
+            let interestRate = parseFloat(document.getElementById('interestRate').value);
+            if (isNaN(interestRate) || interestRate < 0) interestRate = 0;
+
+            // 1. Kira Insurans (2.875% daripada Body Price) + Potongan NCD
+            const grossInsurance = bodyPrice * INSURANCE_RATE;
+            const ncdDiscountAmount = grossInsurance * (ncdPercent / 100);
+            const netInsurance = grossInsurance - ncdDiscountAmount;
+
+            document.getElementById('grossInsuranceDisplay').textContent = `RM ${formatNumber(grossInsurance)}`;
+            document.getElementById('ncdDiscountLabel').textContent = `Tolak Diskaun NCD (${ncdPercent}%):`;
+            document.getElementById('ncdDiscountDisplay').textContent = `- RM ${formatNumber(ncdDiscountAmount)}`;
+            document.getElementById('netInsuranceDisplay').textContent = `RM ${formatNumber(netInsurance)}`;
+
+            // 2. Kira On The Road (OTR) Price = Body + Net Insurance + 1,500 + 3,000
+            const otrPrice = bodyPrice + netInsurance + CUSTOMS_FEE + HANDLING_FEE;
+            document.getElementById('otrPriceDisplay').textContent = `RM ${formatNumber(otrPrice)}`;
+
+            // 3. Kira Kolum 1 (Downpayment 10% Auto / Custom RM)
+            let dpAmount = 0;
+            let effectiveDpPercent = 10;
+
+            if (dpMode === 'percent') {
+                dpAmount = otrPrice * 0.10; // 10% Auto
+                effectiveDpPercent = 10;
+                document.getElementById('dpCustomRmInput').value = formatNumber(dpAmount);
+            } else {
+                dpAmount = parseCurrency(document.getElementById('dpCustomRmInput').value);
+                if (dpAmount > otrPrice) dpAmount = otrPrice;
+                effectiveDpPercent = otrPrice > 0 ? (dpAmount / otrPrice) * 100 : 0;
+            }
+
+            const loanAmount = Math.max(0, otrPrice - dpAmount);
+            const loanPercent = Math.max(0, 100 - effectiveDpPercent);
+
+            const totalMonths = currentTenure * 12;
+            const dpMonthly = totalMonths > 0 
+                ? (loanAmount + (loanAmount * (interestRate / 100) * currentTenure)) / totalMonths 
+                : 0;
+
+            // Kemas kini UI Kolum 1
+            const dpPctLabel = dpMode === 'percent' ? '10%' : `${effectiveDpPercent.toFixed(1)}%`;
+            const loanPctLabel = dpMode === 'percent' ? '90%' : `${loanPercent.toFixed(1)}%`;
+
+            document.getElementById('dpCardTitle').textContent = dpMode === 'percent' ? 'DOWNPAYMENT 10%' : 'DOWNPAYMENT CUSTOM';
+            document.getElementById('dpLabelText').textContent = `DOWNPAYMENT (${dpPctLabel})`;
+            document.getElementById('dpAmountDisplay').textContent = `RM ${formatNumber(dpAmount)}`;
+            document.getElementById('hpLoanLabel').textContent = `LOAN AMOUNT (${loanPctLabel})`;
+            document.getElementById('hpLoanAmountDisplay').textContent = `RM ${formatNumber(loanAmount)}`;
+            document.getElementById('dpMonthlyLabel').textContent = `BULANAN (${currentTenure} TAHUN)`;
+            document.getElementById('dpMonthlyDisplay').textContent = `RM ${formatRoundedMonthly(dpMonthly)}`;
+
+            // 4. Kira Kolum 2 (Full Loan - 0% DP)
+            const fullLoanAmount = otrPrice;
+            const fullMonthly = totalMonths > 0 
+                ? (fullLoanAmount + (fullLoanAmount * (interestRate / 100) * currentTenure)) / totalMonths 
+                : 0;
+
+            // Kemas kini UI Kolum 2
+            document.getElementById('fullLoanAmountDisplay').textContent = `RM ${formatNumber(fullLoanAmount)}`;
+            document.getElementById('fullLoanRateSummary').textContent = `${interestRate.toFixed(2)}% / thn`;
+            document.getElementById('fullMonthlyLabel').textContent = `BULANAN (${currentTenure} TAHUN)`;
+            document.getElementById('fullMonthlyDisplay').textContent = `RM ${formatRoundedMonthly(fullMonthly)}`;
+        }
+
+        // Reset ke Nilai Contoh Asal (RM 200,000.00, NCD 0%, Interest 2.45%, 9 Tahun)
+        function resetToDefault() {
+            document.getElementById('bodyPrice').value = "200,000.00";
+            document.getElementById('ncdSelect').value = "0";
+            setInterest(2.45);
+            setTenure(9);
+            setDpMode('percent');
+            calculateAll();
+            showToast("Reset ke RM 200,000.00 & NCD 0%");
+        }
+
+        // Kosongkan Body Price ke 0 untuk kereta baru semasa live
+        function clearBodyPrice() {
+            document.getElementById('bodyPrice').value = "0.00";
+            if (dpMode === 'rm') {
+                document.getElementById('dpCustomRmInput').value = "0.00";
+            }
+            calculateAll();
+            showToast("Body Price dikosongkan ke RM 0.00");
+        }
+
+        // Toggle Bahagian Gambar Kereta
+        function toggleCarGallery() {
+            const section = document.getElementById('carGallerySection');
+            const btnText = document.getElementById('galleryBtnText');
+            if (section.classList.contains('hidden')) {
+                section.classList.remove('hidden');
+                btnText.textContent = "Tutup Gambar";
+            } else {
+                section.classList.add('hidden');
+                btnText.textContent = "Gambar Kereta";
+            }
+        }
+
+        // Muat Naik Gambar Kereta dari Tablet
+        function handleImageUpload(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
+
+            const strip = document.getElementById('thumbnailStrip');
+            strip.innerHTML = '';
+
+            files.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (index === 0) {
+                        setMainPreviewImage(e.target.result);
+                    }
+                    if (files.length > 1) {
+                        strip.classList.remove('hidden');
+                        const thumb = document.createElement('img');
+                        thumb.src = e.target.result;
+                        thumb.className = "h-14 w-20 object-cover rounded-lg cursor-pointer border-2 border-transparent hover:border-amber-400 flex-shrink-0";
+                        thumb.onclick = () => setMainPreviewImage(e.target.result);
+                        strip.appendChild(thumb);
+                    } else {
+                        strip.classList.add('hidden');
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+            showToast(`${files.length} gambar dimuat naik`);
+        }
+
+        function setMainPreviewImage(src) {
+            const mainImg = document.getElementById('mainCarPreview');
+            const placeholder = document.getElementById('emptyImagePlaceholder');
+            mainImg.src = src;
+            mainImg.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+        }
+
+        // Papar Notifikasi Toast
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        // Mulakan pengiraan awal semasa halaman dibuka
+        window.addEventListener('DOMContentLoaded', () => {
+            syncInterestButtons();
+            calculateAll();
+        });
+    </script>
+</body>
+</html>
