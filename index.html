@@ -1,281 +1,80 @@
-<!DOCTYPE html>
-<html lang="ms" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kalkulator Loan Kereta</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            darkbg: '#0f172a',
-            cardbg: '#1e293b',
-            inputbg: '#0f172a',
-          },
-        },
-      },
-    };
-  </script>
-</head>
-<body class="bg-darkbg text-slate-100 min-h-screen py-6 px-4">
-  <div class="max-w-5xl mx-auto space-y-6">
-    <div class="bg-cardbg border border-slate-700/70 rounded-2xl p-5 shadow-lg">
-      <h1 class="text-2xl font-bold text-white">Kalkulator Loan Kereta</h1>
-      <p class="text-sm text-slate-400 mt-1">Kadar faedah rujukan: 2.45% (Based on bank approval)</p>
+<div class="bg-panel border border-white/10 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+      <h2 class="font-display text-lg font-bold text-white">2. Tetapan Pinjaman &amp; Perbandingan</h2>
+      <span class="text-xs text-slate-400">Simulasi Bank</span>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Bahagian Input & OTR -->
-      <div class="bg-cardbg border border-slate-700/70 rounded-2xl p-5 space-y-4 shadow-lg">
-        <h2 class="text-lg font-semibold text-white">1. Kiraan On-The-Road (OTR)</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label for="tenureYears" class="block text-xs font-medium text-slate-300 mb-1.5">
+          Tempoh Pinjaman (Tahun)
+        </label>
+        <select
+          id="tenureYears"
+          class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white num-align focus:outline-none focus:border-amber-300"
+        >
+          <option value="9" selected>9 Tahun (108 Bulan)</option>
+          <option value="7">7 Tahun (84 Bulan)</option>
+          <option value="5">5 Tahun (60 Bulan)</option>
+          <option value="3">3 Tahun (36 Bulan)</option>
+        </select>
+      </div>
 
-        <div>
-          <label for="bodyPrice" class="block text-sm text-slate-300 mb-1">Body Price (RM)</label>
-          <input
-            id="bodyPrice"
-            type="number"
-            step="100"
-            min="0"
-            value="200000"
-            class="w-full bg-inputbg border border-slate-600 rounded-xl px-3.5 py-2.5 text-white font-semibold focus:outline-none focus:border-emerald-400"
-          />
+      <div>
+        <label for="interestRate" class="block text-xs font-medium text-slate-300 mb-1.5">
+          Kadar Faedah (%)
+        </label>
+        <input
+          id="interestRate"
+          type="number"
+          step="0.05"
+          min="0"
+          value="2.45"
+          class="w-full bg-obsidian border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white num-align focus:outline-none focus:border-amber-300"
+        />
+      </div>
+    </div>
+
+    <p class="text-xs text-slate-400">Interest 2.45% (Based on bank approval)</p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+      <!-- Ringkasan DP Pilihan -->
+      <div class="bg-obsidian/80 border border-white/10 rounded-2xl p-4 space-y-2.5">
+        <div class="text-[11px] uppercase tracking-[0.14em] text-sky-300 font-bold">DP Pilihan Customer</div>
+        <div class="flex justify-between text-xs text-slate-400">
+          <span>Downpayment</span>
+          <span id="dpAmountDisplay" class="text-slate-200 font-medium num-align">RM 0.00</span>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="ncdRate" class="block text-sm text-slate-300 mb-1">NCD (%)</label>
-            <select
-              id="ncdRate"
-              class="w-full bg-inputbg border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-400"
-            >
-              <option value="0" selected>0%</option>
-              <option value="25">25%</option>
-              <option value="30">30%</option>
-              <option value="38.33">38.33%</option>
-              <option value="45">45%</option>
-              <option value="55">55%</option>
-            </select>
-          </div>
-          <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl p-3">
-            <div class="text-xs text-slate-400">Insurans Kasar (2.875%)</div>
-            <div id="grossInsurance" class="text-base font-semibold text-slate-200 mt-0.5">RM 0.00</div>
-          </div>
+        <div class="flex justify-between text-xs text-slate-400">
+          <span>Jumlah Loan</span>
+          <span id="dpLoanDisplay" class="text-slate-200 font-medium num-align">RM 0.00</span>
         </div>
-
-        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl p-3.5 space-y-2 text-sm">
-          <div class="flex justify-between text-slate-300">
-            <span>Potongan NCD</span>
-            <span id="ncdDiscount" class="text-amber-400 font-medium">- RM 0.00</span>
+        <div class="border-t border-white/10 pt-2.5">
+          <div class="text-xs text-slate-400">Anggaran Bulanan</div>
+          <div id="dpMonthlyDisplay" class="font-display text-xl font-extrabold text-sky-300 num-align mt-0.5">
+            RM 0.00
           </div>
-          <div class="flex justify-between text-white font-semibold border-t border-slate-800 pt-2">
-            <span>Insurans Bersih</span>
-            <span id="netInsurance" class="text-emerald-400">RM 0.00</span>
-          </div>
-        </div>
-
-        <div class="space-y-2.5 text-sm bg-slate-900/50 border border-slate-700/60 rounded-xl p-3.5">
-          <div class="flex justify-between items-center">
-            <span class="text-slate-300">Customs &amp; Import Handling <span class="text-xs text-slate-500">(Tetap)</span></span>
-            <span class="font-semibold text-white">RM 1,500.00</span>
-          </div>
-          <div class="flex justify-between items-center border-t border-slate-800 pt-2.5">
-            <span class="text-slate-300">Handling Fee <span class="text-xs text-slate-500">(Tetap)</span></span>
-            <span class="font-semibold text-white">RM 3,000.00</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed pt-1">
-            Handling fee includes 8-year warranty, PUSPAKOM inspection fee, registration fee, road tax, and related documentation charges. Covers full processing and ownership transfer until the car is ready under the customer’s name.
-          </p>
-        </div>
-
-        <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-4 flex justify-between items-center">
-          <span class="text-sm font-semibold text-emerald-300">Jumlah OTR</span>
-          <span id="otrPrice" class="text-2xl font-extrabold text-emerald-400">RM 0.00</span>
         </div>
       </div>
 
-      <!-- Bahagian Pinjaman -->
-      <div class="bg-cardbg border border-slate-700/70 rounded-2xl p-5 space-y-4 shadow-lg">
-        <h2 class="text-lg font-semibold text-white">2. Downpayment &amp; Full Loan</h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="dpMode" class="block text-sm text-slate-300 mb-1">Mod Downpayment</label>
-            <select
-              id="dpMode"
-              class="w-full bg-inputbg border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-400"
-            >
-              <option value="10" selected>10% daripada OTR</option>
-              <option value="custom">Key-in Amaun Sendiri (RM)</option>
-            </select>
-          </div>
-          <div>
-            <label for="customDp" class="block text-sm text-slate-300 mb-1">Amaun Downpayment (RM)</label>
-            <input
-              id="customDp"
-              type="number"
-              step="100"
-              min="0"
-              value="20000"
-              class="w-full bg-inputbg border border-slate-600 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-400"
-            />
-          </div>
+      <!-- Ringkasan Full Loan -->
+      <div class="bg-obsidian/80 border border-white/10 rounded-2xl p-4 space-y-2.5">
+        <div class="text-[11px] uppercase tracking-[0.14em] text-amber-300 font-bold">Kolum Full Loan</div>
+        <div class="flex justify-between text-xs text-slate-400">
+          <span>Downpayment</span>
+          <span class="text-slate-200 font-medium num-align">RM 0.00</span>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="tenureYears" class="block text-sm text-slate-300 mb-1">Tempoh Pinjaman (Tahun)</label>
-            <select
-              id="tenureYears"
-              class="w-full bg-inputbg border border-slate-600 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-400"
-            >
-              <option value="9" selected>9 Tahun (108 Bulan)</option>
-              <option value="7">7 Tahun (84 Bulan)</option>
-              <option value="5">5 Tahun (60 Bulan)</option>
-              <option value="3">3 Tahun (36 Bulan)</option>
-            </select>
-          </div>
-          <div>
-            <label for="interestRate" class="block text-sm text-slate-300 mb-1">Kadar Faedah (%)</label>
-            <input
-              id="interestRate"
-              type="number"
-              step="0.05"
-              min="0"
-              value="2.45"
-              class="w-full bg-inputbg border border-slate-600 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-400"
-            />
-          </div>
+        <div class="flex justify-between text-xs text-slate-400">
+          <span>Jumlah Loan</span>
+          <span id="fullLoanDisplay" class="text-slate-200 font-medium num-align">RM 0.00</span>
         </div>
-        <p class="text-xs text-slate-400">Interest 2.45% (Based on bank approval)</p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          <!-- Kolum Downpayment -->
-          <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-4 space-y-2.5">
-            <div class="text-xs uppercase tracking-wider text-sky-400 font-bold">Kolum Downpayment</div>
-            <div class="flex justify-between text-xs text-slate-400">
-              <span>Downpayment</span>
-              <span id="dpAmountDisplay" class="text-slate-200 font-medium">RM 0.00</span>
-            </div>
-            <div class="flex justify-between text-xs text-slate-400">
-              <span>Jumlah Loan</span>
-              <span id="dpLoanDisplay" class="text-slate-200 font-medium">RM 0.00</span>
-            </div>
-            <div class="border-t border-slate-800 pt-2.5">
-              <div class="text-xs text-slate-400">Anggaran Bulanan</div>
-              <div id="dpMonthlyDisplay" class="text-xl font-extrabold text-sky-400 mt-0.5">RM 0.00</div>
-            </div>
-          </div>
-
-          <!-- Kolum Full Loan -->
-          <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-4 space-y-2.5">
-            <div class="text-xs uppercase tracking-wider text-amber-400 font-bold">Kolum Full Loan</div>
-            <div class="flex justify-between text-xs text-slate-400">
-              <span>Downpayment</span>
-              <span class="text-slate-200 font-medium">RM 0.00</span>
-            </div>
-            <div class="flex justify-between text-xs text-slate-400">
-              <span>Jumlah Loan</span>
-              <span id="fullLoanDisplay" class="text-slate-200 font-medium">RM 0.00</span>
-            </div>
-            <div class="border-t border-slate-800 pt-2.5">
-              <div class="text-xs text-slate-400">Anggaran Bulanan</div>
-              <div id="fullMonthlyDisplay" class="text-xl font-extrabold text-amber-400 mt-0.5">RM 0.00</div>
-            </div>
+        <div class="border-t border-white/10 pt-2.5">
+          <div class="text-xs text-slate-400">Anggaran Bulanan</div>
+          <div id="fullMonthlyDisplay" class="font-display text-xl font-extrabold text-amber-300 num-align mt-0.5">
+            RM 0.00
           </div>
         </div>
       </div>
     </div>
   </div>
-
-  <script>
-    const CUSTOMS_FEE = 1500;
-    const HANDLING_FEE = 3000;
-    const INSURANCE_RATE = 0.02875;
-
-    const els = {
-      bodyPrice: document.getElementById('bodyPrice'),
-      ncdRate: document.getElementById('ncdRate'),
-      grossInsurance: document.getElementById('grossInsurance'),
-      ncdDiscount: document.getElementById('ncdDiscount'),
-      netInsurance: document.getElementById('netInsurance'),
-      otrPrice: document.getElementById('otrPrice'),
-      dpMode: document.getElementById('dpMode'),
-      customDp: document.getElementById('customDp'),
-      tenureYears: document.getElementById('tenureYears'),
-      interestRate: document.getElementById('interestRate'),
-      dpAmountDisplay: document.getElementById('dpAmountDisplay'),
-      dpLoanDisplay: document.getElementById('dpLoanDisplay'),
-      dpMonthlyDisplay: document.getElementById('dpMonthlyDisplay'),
-      fullLoanDisplay: document.getElementById('fullLoanDisplay'),
-      fullMonthlyDisplay: document.getElementById('fullMonthlyDisplay'),
-    };
-
-    function formatRM(num) {
-      const safe = Number.isFinite(num) ? num : 0;
-      return 'RM ' + safe.toLocaleString('en-MY', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
-    }
-
-    function calcMonthly(principal, ratePercent, years) {
-      const p = Math.max(0, principal);
-      const r = Math.max(0, ratePercent) / 100;
-      const n = Math.max(1, years) * 12;
-      const totalPayable = p + (p * r * years);
-      return totalPayable / n;
-    }
-
-    function calculate() {
-      const body = Math.max(0, parseFloat(els.bodyPrice.value) || 0);
-      const ncdPct = parseFloat(els.ncdRate.value) || 0;
-      const years = parseInt(els.tenureYears.value, 10) || 9;
-      const rate = parseFloat(els.interestRate.value) || 0;
-
-      const grossIns = body * INSURANCE_RATE;
-      const ncdAmt = grossIns * (ncdPct / 100);
-      const netIns = Math.max(0, grossIns - ncdAmt);
-      const otr = body + netIns + CUSTOMS_FEE + HANDLING_FEE;
-
-      let dpAmt = 0;
-      if (els.dpMode.value === '10') {
-        dpAmt = otr * 0.10;
-        els.customDp.value = dpAmt.toFixed(2);
-        els.customDp.disabled = true;
-        els.customDp.classList.add('opacity-60');
-      } else {
-        els.customDp.disabled = false;
-        els.customDp.classList.remove('opacity-60');
-        dpAmt = Math.min(otr, Math.max(0, parseFloat(els.customDp.value) || 0));
-      }
-
-      const dpLoan = Math.max(0, otr - dpAmt);
-      const fullLoan = otr;
-
-      els.grossInsurance.textContent = formatRM(grossIns);
-      els.ncdDiscount.textContent = '- ' + formatRM(ncdAmt);
-      els.netInsurance.textContent = formatRM(netIns);
-      els.otrPrice.textContent = formatRM(otr);
-
-      els.dpAmountDisplay.textContent = formatRM(dpAmt);
-      els.dpLoanDisplay.textContent = formatRM(dpLoan);
-      els.dpMonthlyDisplay.textContent = formatRM(calcMonthly(dpLoan, rate, years));
-
-      els.fullLoanDisplay.textContent = formatRM(fullLoan);
-      els.fullMonthlyDisplay.textContent = formatRM(calcMonthly(fullLoan, rate, years));
-    }
-
-    [els.bodyPrice, els.ncdRate, els.dpMode, els.customDp, els.tenureYears, els.interestRate]
-      .forEach((el) => el.addEventListener('input', calculate));
-
-    calculate();
-  </script>
-</body>
-</html>
+</section>
