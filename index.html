@@ -305,7 +305,7 @@
 
     function formatRM(num) {
       const rounded = roundToRinggit(num);
-      return 'RM ' + rounded.toLocaleString('en-MY', {
+      return 'RM' + rounded.toLocaleString('en-MY', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
@@ -328,7 +328,8 @@
       const grossIns = body * INSURANCE_RATE;
       const ncdAmt = grossIns * (ncdPct / 100);
       const netIns = Math.max(0, grossIns - ncdAmt);
-      const otr = body + netIns + CUSTOMS_FEE + HANDLING_FEE;
+      const totalHandling = CUSTOMS_FEE + HANDLING_FEE;
+      const otr = body + netIns + totalHandling;
 
       const dp10Amt = otr * 0.10;
       const loan10 = Math.max(0, otr - dp10Amt);
@@ -341,6 +342,9 @@
       const customDpAmt = Math.min(otr, rawCustomDp);
       const customLoan = Math.max(0, otr - customDpAmt);
       const customMonthly = calcMonthly(customLoan, rate, years);
+
+      const zeroDpAmt = 0;
+      const zeroDpMonthly = calcMonthly(otr, rate, years);
 
       els.rateNote.textContent = rate.toFixed(2) + '%';
       els.tenureDetail.textContent = years + ' Years (' + (years * 12) + ' Months)';
@@ -362,15 +366,29 @@
       els.customLoanDetail.textContent = formatRM(customLoan);
       els.fullLoanDetail.textContent = formatRM(fullLoan);
 
+      const yearLabel = years === 1 ? '1 Year' : years + ' Years';
+
       latestSummaryText = [
-        'NAZRUL RECOND - VEHICLE PRICING SUMMARY',
-        'Body Price: ' + formatRM(body),
-        'On The Road Price: ' + formatRM(otr),
-        'NCD: ' + ncdPct + '% | Tenure: ' + years + ' Years (' + rate.toFixed(2) + '%)',
+        '*PECAHAN KIRAAN OTR, DP & LOAN*',
         '',
-        'Monthly (10% DP): ' + formatRM(monthly10) + ' (DP: ' + formatRM(dp10Amt) + ')',
-        'Monthly (Full Loan): ' + formatRM(fullMonthly),
-        'Monthly + Selected DP (' + formatRM(customDpAmt) + '): ' + formatRM(customMonthly),
+        'Harga Body : ' + formatRM(body),
+        'Insurans (NCD ' + ncdPct + '%) : ' + formatRM(netIns),
+        'Handling Fee : ' + formatRM(totalHandling),
+        '',
+        'Harga OTR : ' + formatRM(otr),
+        'Deposit 10% : ' + formatRM(dp10Amt),
+        'Jumlah Pinjaman: ' + formatRM(loan10),
+        'Tempoh & Faedah: ' + years + ' Tahun (' + rate.toFixed(2) + '%)',
+        '',
+        'Pilihan Downpayment (DP) :',
+        '1. 10% DP : ' + formatRM(dp10Amt),
+        '2. Full Loan : ' + formatRM(fullLoan),
+        '3. DP : ' + formatRM(customDpAmt),
+        '',
+        'Pilihan Bulanan :',
+        '1. DP (10%) : ' + formatRM(monthly10) + '/' + yearLabel,
+        '2. DP (Full loan) : ' + formatRM(fullMonthly) + '/' + yearLabel,
+        '3. DP (' + formatRM(zeroDpAmt) + ') : ' + formatRM(zeroDpMonthly) + '/' + yearLabel,
       ].join('\n');
     }
 
